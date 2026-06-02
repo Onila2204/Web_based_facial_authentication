@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <!-- Favicon-->
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.png' )}}">
+    <title>faceit :: Sign up</title>
+    <script src="https://webrtc.github.io/adapter/adapter-latest.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/bootstrap.css') }}">
+    <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,400,300,500,600,700" rel="stylesheet"> 
+        <link rel="stylesheet" href="{{ url_for('static',filename='css/linearicons.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static',filename='css/font-awesome.min.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static',filename='css/owl.carousel.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static',filename='css/main.css') }}">
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static',filename='css_team/style.css') }}" />
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static',filename='css_team/bootstrap.css') }}">
+        <link href='http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+        <link href='http://fonts.googleapis.com/css?family=PT+Sans+Narrow:400,700' rel='stylesheet' type='text/css'>
+        <link href="//netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css" rel="stylesheet">
+
+<base target="_blank">
+</head>
+<style>
+    video, canvas {
+        transform: scale(-1, 1);
+        -webkit-transform: scale(-1, 1);
+    }
+</style>
+<style type ="text/css">
+#banner {
+            height: 40%;
+            width: 105%;
+            background-color: black;
+        }
+
+#banner_tag {
+    padding: 10px;
+    position: relative;
+    color: white;
+    margin-left: 35%;
+}
+
+#myVideo{
+    position: relative;
+    border: 2px solid black;
+    width: 30% ;
+    height: 40%;
+}
+#camera-input{
+    position: relative;
+    margin-left:30%;
+    margin-top:5%;
+    margin-bottom:10%;
+    padding: 3%;
+    width:100%;
+    height: 80%;
+}
+#button{
+    position: relative;
+    margin-left: 10%;
+}
+#form-input{
+    position: relative;
+    width: 50%;
+    margin-left: 25%;
+    margin-top: 5%;
+}
+.footer {
+            height:20%;
+            width : 100%;
+            background-color:black;
+}
+.footer-align{
+            padding:20px;
+}
+.footer-social{
+    position: relative;
+    margin-top:0%;
+    margin-top:2%;
+    margin-left:4%;
+    width: 50%;
+}
+/* Liveness verification styles */
+.liveness-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    color: white;
+    z-index: 100;
+    border-radius: 5px;
+}
+.liveness-overlay.active {
+    display: flex;
+}
+.liveness-step {
+    font-size: 18px;
+    margin: 10px 0;
+    text-align: center;
+}
+.liveness-step.completed {
+    color: #4CAF50;
+}
+.liveness-step.pending {
+    color: #FFC107;
+}
+.liveness-instruction {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 15px 0;
+    text-align: center;
+    font-weight: bold;
+}
+.progress-bar-custom {
+    width: 100%;
+    height: 10px;
+    background: #ddd;
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4CAF50, #8BC34A);
+    width: 0%;
+    transition: width 0.5s ease;
+}
+.camera-container {
+    position: relative;
+    display: inline-block;
+}
+.rate-limit-info {
+    font-size: 12px;
+    color: #666;
+    margin-top: 5px;
+}
+</style>
+<body>
+    <div id="banner" class="row fullscreen">
+        <h2 id="banner_tag">Welcome to the Future </h2>
+    </div>
+
+    <div id="input">
+        <div id="form-input" >
+            <form id="login-detail" >
+                <div class="form-group" >
+                    <label for="email_address" style="color:black; font-size:20pt;margin-bottom:10px;">Email address </label>
+                    <input type="email" class="form-control" name ="exampleInputEmail1" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Enter email" style="font-size:17pt; height:40px;" required>
+                    <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small>
+                </div>
+                <div class="form-group">
+                    <label for="name" style="color:black; font-size:20pt;margin-bottom:10px;">Name</label>
+                    <input type="name" class="form-control" name="name" id="name" placeholder="Enter name" style="font-size:17pt; height:40px;" required>
+                </div>
+                <div class="form-group">
+                    <label for="password" style="color:black; font-size:20pt;margin-bottom:10px;">Password</label>
+                    <input type="password" class="form-control" name = "exampleInputPassword1" id="exampleInputPassword1" placeholder="Password" style="font-size:17pt; height:40px;" required>
+                </div> 
+            </form>
+        </div>
+
+        <div id ="camera-input">        
+            <div class="liveness-instruction" id="livenessInstruction">
+                <span id="instructionIcon">👁️</span>
+                <span id="instructionText">Step 1: Look at the camera and click "Sign Up" to capture your face.</span>
+            </div>
+
+            <div class="camera-container">
+                <div id ="face-input">
+                    <video id="myVideo"  autoplay></video>
+                </div>
+                <div id="livenessOverlay" class="liveness-overlay">
+                    <div class="liveness-step completed" id="stepFace">✓ Face detected</div>
+                    <div class="liveness-step pending" id="stepBlink">⏳ Blink detected: <span id="blinkStatus">Waiting...</span></div>
+                    <div class="liveness-step pending" id="stepLive">⏳ Liveness verified: <span id="liveStatus">Waiting...</span></div>
+                    <div style="margin-top: 20px; font-size: 14px;">Please follow the instructions above</div>
+                </div>
+            </div>
+
+            <button id="button" class="btn btn-success" style="vertical-align:middle"> Sign up  </button>
+            <div class="rate-limit-info">
+                Signup attempts remaining: <span id="signupAttempts">3</span>/3 per 5 minutes
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="footer" id="contact-us">
+        <div class="footer-align">
+            <h2 style="color:white;position:absolute; margin-left:40%;">Contact Us</h2>
+            <br/>
+            <div class="footer-social">
+                <a href="#"><i class="fa fa-facebook"></i></a>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <a href="#"><i class="fa fa-twitter"></i></a>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <a href="#"><i class="fa fa-youtube"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let v = document.getElementById("myVideo");
+        let b = document.getElementById("button");
+        let imageCanvas = document.createElement('canvas');
+        let imageCtx = imageCanvas.getContext("2d");
+        let livenessOverlay = document.getElementById("livenessOverlay");
+        let instructionText = document.getElementById("instructionText");
+        let instructionIcon = document.getElementById("instructionIcon");
+        let signupAttempts = document.getElementById("signupAttempts");
+
+        let isProcessing = false;
+        let signupAttemptCount = 0;
+
+        function updateInstruction(icon, text) {
+            instructionIcon.textContent = icon;
+            instructionText.textContent = text;
+        }
+
+        function showLivenessOverlay() {
+            livenessOverlay.classList.add('active');
+        }
+
+        function hideLivenessOverlay() {
+            livenessOverlay.classList.remove('active');
+        }
+
+        function updateLivenessStep(stepId, status, isCompleted) {
+            let step = document.getElementById(stepId);
+            let statusSpan = step.querySelector('span');
+            if (statusSpan) statusSpan.textContent = status;
+
+            if (isCompleted) {
+                step.classList.remove('pending');
+                step.classList.add('completed');
+                step.innerHTML = step.innerHTML.replace('⏳', '✓');
+            }
+        }
+
+        function postFile(file) {
+            if (isProcessing) return;
+            isProcessing = true;
+            b.disabled = true;
+
+            showLivenessOverlay();
+            updateInstruction("⏳", "Processing... Verifying liveness and registering face.");
+
+            email = document.getElementById("exampleInputEmail1").value;
+            pass = document.getElementById("exampleInputPassword1").value;
+            name = document.getElementById("name").value;
+
+            // Validation
+            if (!email || !pass || !name) {
+                alert("Please fill in all fields.");
+                isProcessing = false;
+                b.disabled = false;
+                hideLivenessOverlay();
+                return;
+            }
+
+            let formdata = new FormData();
+            formdata.append("image", file);
+            formdata.append("email", email);
+            formdata.append("pass", pass);
+            formdata.append("name", name);
+
+            let xhr = new XMLHttpRequest();
+            xhr.open('POST', 'http://localhost:5000/signup_user', true);
+            xhr.onload = function () {
+                isProcessing = false;
+                b.disabled = false;
+                hideLivenessOverlay();
+
+                if (this.status === 200) {
+                    var data = JSON.parse(this.responseText);
+                    console.log(this.response);
+
+                    if(data['duplicate'] == true){
+                        updateInstruction("⚠️", "User already registered!");
+                        alert('User already registered !');
+                        resetFields();
+                        window.location.href = "{{ url_for('sign_up')}}";
+                    }
+                    else if (data['error'] && data['error'].includes('Too many')) {
+                        signupAttemptCount++;
+                        signupAttempts.textContent = Math.max(0, 3 - signupAttemptCount);
+                        updateInstruction("⏳", data['error']);
+                        alert(data['error']);
+                    }
+                    else if(data["face_present"] == true && data['registration'] == true) {
+                        updateInstruction("✅", "Registration successful!");
+                        alert('User Registration Successful ! Welcome, ' + name);
+                        window.location.href = "{{ url_for('dashboard')}}";
+                    }
+                    else if (data['liveness_details']) {
+                        // Liveness failed
+                        updateInstruction("👁️", data['error'] || "Liveness check failed. Please blink your eyes.");
+                        alert(data['error'] || 'Liveness check failed. Please ensure you are a real person and try again.');
+
+                        // Reset liveness state
+                        resetLivenessState();
+                    }
+                    else {
+                        updateInstruction("📷", "No face detected. Please position your face in the frame.");
+                        alert('No face detected in the picture. Try again !');
+                        window.location.href = "{{ url_for('sign_up')}}";
+                    } 
+                }
+                else if (this.status === 429) {
+                    updateInstruction("⏳", "Too many signup attempts. Please wait 5 minutes.");
+                    alert("Rate limit exceeded. Please wait before trying again.");
+                }
+                else {
+                    console.error(xhr);
+                    updateInstruction("❌", "Server error. Please try again.");
+                    alert("Server error. Please try again.");
+                }
+            };
+
+            xhr.onerror = function() {
+                isProcessing = false;
+                b.disabled = false;
+                hideLivenessOverlay();
+                updateInstruction("❌", "Network error. Please check your connection.");
+                alert("Network error. Please check your connection.");
+            };
+
+            xhr.send(formdata);
+        }
+
+        function resetLivenessState() {
+            let xhr = new XMLHttpRequest();
+            xhr.open('POST', 'http://localhost:5000/reset_liveness', true);
+            xhr.send();
+        }
+
+        function resetFields(){
+            document.getElementById("exampleInputEmail1").value = "";
+            document.getElementById("exampleInputPassword1").value = "";
+            document.getElementById("name").value = "";
+        }
+
+        function sendImagefromCanvas() {
+            if (signupAttemptCount >= 3) {
+                alert("Maximum signup attempts reached. Please wait 5 minutes.");
+                return;
+            }
+
+            signupAttemptCount++;
+            signupAttempts.textContent = Math.max(0, 3 - signupAttemptCount);
+
+            imageCanvas.width = v.videoWidth;
+            imageCanvas.height = v.videoHeight;
+            imageCtx.drawImage(v, 0, 0, v.videoWidth, v.videoHeight);
+            imageCanvas.toBlob(postFile, 'image/jpeg');
+        }
+
+        v.onclick = function () {
+            console.log('click');
+            sendImagefromCanvas();
+        };
+
+        b.onclick = function () {
+            console.log('click');
+            sendImagefromCanvas();
+        };
+
+        window.onload = function () {
+            navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: false })
+                .then(stream => {
+                    v.srcObject = stream;
+                })
+                .catch(err => {
+                    console.log('navigator.getUserMedia error: ', err);
+                    alert("Camera access denied. Please allow camera access to register with face authentication.");
+                });
+        };
+    </script>
+</body>
+
+</html>

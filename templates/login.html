@@ -1,0 +1,390 @@
+{% block body %}
+{% if session['logged_in'] %}
+<p>You're logged in already!</p>
+{% else %}
+
+<html>
+<head>
+    <!-- Favicon-->
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.png' )}}">
+    <title>faceit :: Login</title>
+    <script src="https://webrtc.github.io/adapter/adapter-latest.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/bootstrap.css') }}">
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,400,300,500,600,700" rel="stylesheet"> 
+        <link rel="stylesheet" href="{{ url_for('static',filename='css/linearicons.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static',filename='css/font-awesome.min.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static',filename='css/bootstrap.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static',filename='css/owl.carousel.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static',filename='css/main.css') }}">
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static',filename='css_team/style.css') }}" />
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static',filename='css_team/bootstrap.css') }}">
+        <link href='http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+        <link href='http://fonts.googleapis.com/css?family=PT+Sans+Narrow:400,700' rel='stylesheet' type='text/css'>
+        <link href="//netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css" rel="stylesheet">
+
+    <style type="text/css">
+        #banner {
+            height: 10%;
+            width: 105%;
+            background-color: black;
+        }
+        #banner_tag {
+            padding: 10px;
+            position: relative;
+            color: white;
+            margin-left: 35%;
+        }
+        #input {
+            position: relative;
+            margin-top: 5%;
+            width: 100%;
+            height: 80%;
+            margin-bottom: 10% ;
+        }
+        #form_input {
+            position: relative;
+            margin-left: 1%;
+            padding-left: 2%;
+            width: 40%;
+            height: 80%;
+            padding-top: 5%;
+            padding-bottom: 6.5%;
+            padding-right: 5%;
+            border: 2px solid black;
+        }
+        #camera_input {
+            position: relative;
+            margin: 0%;
+            float: right;
+            padding: 0%;
+            width: 50%;
+            height: 90%;
+            margin-right: 1%;
+        }
+        #myVideo {
+            position: relative;
+            width: 100%;
+            height: 80%;
+            border: 2px solid black;
+            padding: 2%;
+            margin-right: 1%;
+        }
+        .footer {
+            height:20%;
+            width : 100%;
+            background-color:black;
+        }
+        .footer-align{
+            padding:20px;
+        }
+        .footer-social{
+            position: relative;
+            margin-top:0%;
+            margin-top:2%;
+            margin-left:4%;
+            width: 50%;
+        }
+        /* Liveness hints styling */
+        .liveness-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .liveness-panel.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hint-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        .rate-limit-warning {
+            background: #ff6b6b;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            display: none;
+            margin: 10px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .attempt-counter {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+<base target="_blank">
+</head>
+<style>
+    video, canvas {
+        transform: scale(-1, 1);
+        -webkit-transform: scale(-1, 1);
+    }
+</style>
+
+<body>
+    <div id="banner" class="row fullscreen">
+        <h2 id="banner_tag">Welcome to the Future </h2>
+    </div>
+
+    <div id="input">
+        <div id="camera_input">
+            <!-- Liveness Detection Panel -->
+            <div id="livenessPanel" class="liveness-panel">
+                <div id="livenessContent">
+                    <span class="hint-icon">👁️</span>
+                    <strong>Liveness Check Active</strong><br>
+                    <span id="livenessHint">Please blink your eyes or open your mouth to verify you're real.</span>
+                </div>
+                <div class="spinner" id="livenessSpinner"></div>
+            </div>
+
+            <!-- Rate Limit Warning -->
+            <div id="rateLimitWarning" class="rate-limit-warning">
+                <i class="fa fa-exclamation-triangle"></i>
+                <span id="rateLimitMsg">Too many attempts. Please wait.</span>
+            </div>
+
+            <video id="myVideo" autoplay></video>
+            <button id="button" class="btn btn-success" style="vertical-align:middle">
+                <span>Face log in</span>
+            </button>
+            <div class="attempt-counter">
+                Attempts remaining: <span id="attemptsRemaining">10</span>/10 per minute
+            </div>
+        </div>
+
+        <div id="form_input">
+            <form id="login-detail" action="/authenticate_user" method="POST">
+                <div class="form-group" >
+                    <label for="email_address" style="color:black; font-size:20pt;margin-bottom:10px;">Email address </label>
+                    <input type="email" class="form-control" name ="exampleInputEmail1" id="exampleInputEmail1" aria-describedby="emailHelp" style="font-size:17pt; height:40px;"  placeholder="Enter email" required>
+                    <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small>
+                </div>
+                <div class="form-group">
+                    <label for="password" style="color:black; font-size:20pt;margin-bottom:10px;">Password</label>
+                    <input type="password" class="form-control" name = "exampleInputPassword1" id="exampleInputPassword1" style="font-size:17pt; height:40px;"  placeholder="Password" required>
+                </div> 
+                <input class="btn btn-success" type="submit" value="Log in" >
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer" id="contact-us">
+        <div class="footer-align">
+            <h2 style="color:white;position:absolute; margin-left:40%;">Contact Us</h2>
+            <br/>
+            <div class="footer-social">
+                <a href="#"><i class="fa fa-facebook"></i></a>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <a href="#"><i class="fa fa-twitter"></i></a>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <a href="#"><i class="fa fa-youtube"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let v = document.getElementById("myVideo");
+        let b = document.getElementById("button");
+        let livenessPanel = document.getElementById("livenessPanel");
+        let livenessHint = document.getElementById("livenessHint");
+        let livenessSpinner = document.getElementById("livenessSpinner");
+        let rateLimitWarning = document.getElementById("rateLimitWarning");
+        let rateLimitMsg = document.getElementById("rateLimitMsg");
+        let attemptsRemaining = document.getElementById("attemptsRemaining");
+
+        let imageCanvas = document.createElement('canvas');
+        let imageCtx = imageCanvas.getContext("2d");
+
+        let attemptCount = 0;
+        let isProcessing = false;
+
+        function showLivenessHint(hint) {
+            livenessPanel.classList.add('active');
+            livenessHint.textContent = hint;
+            livenessSpinner.style.display = 'block';
+        }
+
+        function hideLivenessHint() {
+            livenessPanel.classList.remove('active');
+            livenessSpinner.style.display = 'none';
+        }
+
+        function showRateLimit(msg) {
+            rateLimitWarning.style.display = 'block';
+            rateLimitMsg.textContent = msg;
+            setTimeout(() => {
+                rateLimitWarning.style.display = 'none';
+            }, 5000);
+        }
+
+        function updateAttempts(remaining) {
+            attemptsRemaining.textContent = remaining;
+            if (remaining <= 3) {
+                attemptsRemaining.style.color = 'red';
+            } else {
+                attemptsRemaining.style.color = '#666';
+            }
+        }
+
+        function postFile(file) {
+            if (isProcessing) return;
+            isProcessing = true;
+
+            showLivenessHint("Analyzing face and checking liveness... Please blink or move your mouth.");
+            b.disabled = true;
+
+            let formdata = new FormData();
+            formdata.append("image", file);
+
+            let xhr = new XMLHttpRequest();
+            xhr.open('POST', 'http://localhost:5000/predict', true);
+            xhr.onload = function () {
+                isProcessing = false;
+                b.disabled = false;
+                hideLivenessHint();
+
+                if (this.status === 200) {
+                    var data = JSON.parse(this.responseText);
+                    console.log(this.response);
+
+                    // Update rate limit display
+                    if (data.rate_limit_remaining !== undefined) {
+                        updateAttempts(data.rate_limit_remaining);
+                    }
+
+                    if (data['authenticate'] == true) {
+                        alert('User authenticated ! Welcome ' + data['name']);
+                        window.location.href = "{{ url_for('dashboard')}}";
+                    }
+                    else if (data['liveness_failed'] == true) {
+                        // Show specific liveness hint
+                        let hint = data['hint'] || "Liveness check failed. Please ensure you're a real person.";
+                        showLivenessHint(hint);
+                        alert(hint);
+
+                        // Reset liveness state for retry
+                        resetLivenessState();
+                    }
+                    else if(data['face_present'] == false){
+                        alert('No face detected in frame!');
+                    }
+                    else if (data['error'] && data['error'].includes('Too many')) {
+                        showRateLimit(data['error']);
+                        alert(data['error']);
+                    }
+                    else {
+                        alert('Unknown user !');
+                        window.location.href = "{{ url_for('login')}}";
+                    } 
+                }
+                else if (this.status === 429) {
+                    showRateLimit("Too many attempts. Please try again later.");
+                    alert("Rate limit exceeded. Please wait before trying again.");
+                }
+                else {
+                    console.error(xhr);
+                    alert("Server error. Please try again.");
+                }
+            };
+
+            xhr.onerror = function() {
+                isProcessing = false;
+                b.disabled = false;
+                hideLivenessHint();
+                alert("Network error. Please check your connection.");
+            };
+
+            xhr.send(formdata);
+        }
+
+        function resetLivenessState() {
+            let xhr = new XMLHttpRequest();
+            xhr.open('POST', 'http://localhost:5000/reset_liveness', true);
+            xhr.send();
+        }
+
+        function getLivenessStatus() {
+            let xhr = new XMLHttpRequest();
+            xhr.open('GET', 'http://localhost:5000/liveness_status', true);
+            xhr.onload = function() {
+                if (this.status === 200) {
+                    var status = JSON.parse(this.responseText);
+                    console.log("Liveness status:", status);
+
+                    if (status.blink_required || status.mouth_open_required) {
+                        let hint = "Liveness check: ";
+                        if (status.blink_required) hint += "Please blink. ";
+                        if (status.mouth_open_required) hint += "Please open your mouth.";
+                        showLivenessHint(hint);
+                    }
+                }
+            };
+            xhr.send();
+        }
+
+        function sendImagefromCanvas() {
+            if (attemptCount >= 10) {
+                showRateLimit("Maximum attempts reached. Please wait 1 minute.");
+                return;
+            }
+
+            attemptCount++;
+            imageCanvas.width = v.videoWidth;
+            imageCanvas.height = v.videoHeight;
+            imageCtx.drawImage(v, 0, 0, v.videoWidth, v.videoHeight);
+            imageCanvas.toBlob(postFile, 'image/jpeg');
+        }
+
+        v.onclick = function () {
+            console.log('clicked camera');
+            sendImagefromCanvas();
+        };
+
+        b.onclick = function () {
+            console.log('clicked button');
+            sendImagefromCanvas();
+        };
+
+        window.onload = function () {
+            navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: false })
+                .then(stream => {
+                    v.srcObject = stream;
+                })
+                .catch(err => {
+                    console.log('navigator.getUserMedia error: ', err);
+                    alert("Camera access denied. Please allow camera access to use face authentication.");
+                });
+
+            // Check liveness requirements on load
+            getLivenessStatus();
+        };
+    </script>
+</body>
+</html>
+
+{% endif %}
+{% endblock %}
